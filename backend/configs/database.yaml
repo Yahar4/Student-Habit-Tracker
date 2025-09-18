@@ -1,0 +1,7 @@
+database:
+  user: "root"
+  password: "db_1234"
+  dbname: "postgres_db"
+  host: "localhost"
+  port: 5432
+  sslmode: "disable"

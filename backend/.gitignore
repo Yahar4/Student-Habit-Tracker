@@ -1,0 +1,80 @@
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+bin/
+dist/
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+*.out
+
+# Dependency directories
+vendor/
+go.sum
+
+# Go workspace file
+go.work
+
+# IDE-specific files
+.idea/
+.vscode/
+*.swp
+*.swo
+*.code-workspace
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# Debug files
+debug
+*.log
+
+# Build cache
+/.cache/
+/go-build/
+
+# Environment files
+.env
+.env.local
+.env*.local
+
+# Compiled Object files
+*.o
+*.a
+
+# Temp files
+*.~
+*~
+
+# Profiling files
+*.prof
+*.trace
+
+# pgdata
+pgdata/
+
+#todo-list
+todo.md
+
+# Kubernetes/Helm files (if applicable)
+kubeconfig
+*.yaml
+*.yml
+/charts/
+!helmfile.yaml
+
+# Terraform (if applicable)
+.terraform/
+*.tfstate
+*.tfstate.backup
+*.tfvars
+
+# Binary releases (if applicable)
+*.zip
+*.tar.gz
