@@ -1,16 +1,17 @@
 package main
 
 import (
-	"github.com/SHT/cmd/httpserver"
-	"github.com/SHT/pkg/database"
-	"github.com/SHT/pkg/logger"
-	"github.com/labstack/echo/v4"
-	"github.com/labstack/echo/v4/middleware"
 	"log"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
+
+	"github.com/SHT/cmd/httpserver"
+	"github.com/SHT/pkg/database"
+	"github.com/SHT/pkg/logger"
+	"github.com/labstack/echo/v4"
+	"github.com/labstack/echo/v4/middleware"
 )
 
 func main() {

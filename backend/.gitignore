@@ -78,3 +78,5 @@ kubeconfig
 # Binary releases (if applicable)
 *.zip
 *.tar.gz
+
+configs/
