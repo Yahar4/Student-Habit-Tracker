@@ -19,3 +19,17 @@
 *   **Стилизация:** [Tailwind CSS](https://tailwindcss.com/)
 *   **Бэкенд:** [Golang](https://go.dev/) + [Echo](https://echo.labstack.com)
 *   **База данных:** [PostgreSQL](https://www.postgresql.org/)
+
+## 📦Запуск приложения:
+
+Приложение и все прилегающие его компоненты готовы для развертки в docker контейнерах
+
+```bash
+# API запуск
+# Переместиться в директорию с API 
+cd backend/
+# Команда для сборки контейнеров в фоне с логированием в терминал для отслеживания процесса
+make build-app
+# goose для миграций
+make db-up
+```
