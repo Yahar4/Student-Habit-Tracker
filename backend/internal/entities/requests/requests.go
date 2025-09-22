@@ -1,0 +1,20 @@
+package requests
+
+import "time"
+
+type CreateUserRequest struct {
+	Username  string `json:"username" validate:"required,min=3,max=50"`
+	Email     string `json:"email" validate:"required,email"`
+	Password  string `json:"password" validate:"required,min=8"`
+	Firstname string `json:"firstname" validate:"omitempty,max=100"`
+	Lastname  string `json:"lastname" validate:"omitempty,max=100"`
+}
+
+type CreateUserResponse struct {
+	ID           string    `json:"id"`
+	Username     string    `json:"username"`
+	Email        string    `json:"email"`
+	CreatedAt    time.Time `json:"created_at"`
+	Token        string    `json:"token"`
+	RefreshToken string    `json:"refresh_token"`
+}

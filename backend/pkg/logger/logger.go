@@ -1,8 +1,9 @@
 package logger
 
 import (
-	"gopkg.in/natefinch/lumberjack.v2"
 	"os"
+
+	"gopkg.in/natefinch/lumberjack.v2"
 
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
@@ -14,7 +15,7 @@ func CreateLogger() *zap.Logger {
 
 	// save logs to files (logs)
 	file := zapcore.AddSync(&lumberjack.Logger{
-		Filename:   "logs/tpl.log",
+		Filename:   "logs/sht.log",
 		MaxSize:    10, // megabytes
 		MaxBackups: 3,
 		MaxAge:     7, // days
