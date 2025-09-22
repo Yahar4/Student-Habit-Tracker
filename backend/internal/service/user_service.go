@@ -2,21 +2,79 @@ package service
 
 import (
 	"context"
+	"time"
 
+	"github.com/SHT/internal/entities"
 	"github.com/SHT/internal/entities/requests"
 	"github.com/SHT/internal/repository/user"
+	"github.com/SHT/pkg/password"
+	"github.com/google/uuid"
+	"go.uber.org/zap"
 )
 
 type UserService struct {
-	repo user.UserRepository
+	repo   user.UserRepository
+	logger *zap.SugaredLogger
 }
 
-func NewUserService(repo user.UserRepository) *UserService {
+func NewUserService(repo user.UserRepository, logger *zap.SugaredLogger) *UserService {
 	return &UserService{
-		repo: repo,
+		repo:   repo,
+		logger: logger,
 	}
 }
 
 func (s *UserService) CreateUser(ctx context.Context, req *requests.CreateUserRequest) (*requests.CreateUserResponse, error) {
-	return nil, nil
+	exists, err := s.repo.UsernameExists(ctx, req.Username)
+	if exists {
+		s.logger.Error("Trying to create user account with an existing username")
+		return nil, err
+	}
+	if err != nil {
+		s.logger.Errorf("Error appeared while checking username existance: %w", err)
+		return nil, err
+	}
+
+	exists, err = s.repo.EmailExists(ctx, req.Email)
+	if exists {
+		s.logger.Error("Trying to create user account with an existing email username")
+		return nil, err
+	}
+	if err != nil {
+		s.logger.Errorf("Error appeared while checking user's email existance: %w", err)
+		return nil, err
+	}
+
+	hashedPassword, err := password.HashPassword(req.Password)
+	if err != nil {
+		s.logger.Errorf("error hashing user password: %v", err)
+		return nil, err
+	}
+
+	user := &entities.User{
+		ID:        uuid.New(),
+		Username:  req.Username,
+		Email:     req.Email,
+		Password:  hashedPassword,
+		Firstname: req.Firstname,
+		Lastname:  req.Lastname,
+		CreatedAt: time.Now(),
+	}
+
+	if err := s.repo.CreateUser(ctx, user); err != nil {
+		s.logger.Errorf("Repository Create error: %v\n", err)
+		return nil, err
+	}
+
+	// JWT
+	// пока JWT не реализован, поставил плейсхолдеры для токенов
+	return &requests.CreateUserResponse{
+		ID:           user.ID.String(),
+		Username:     user.Username,
+		Email:        user.Email,
+		CreatedAt:    user.CreatedAt,
+		Token:        "",
+		RefreshToken: "",
+	}, nil
+
 }

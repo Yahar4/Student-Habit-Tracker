@@ -20,7 +20,7 @@ func NewUserRepoPostgres(database *sqlx.DB) *UserRepositoryPostgres {
 
 func (r *UserRepositoryPostgres) CreateUser(ctx context.Context, user *entities.User) error {
 	query := `
-        INSERT INTO users (id, username, email, firstname, lastname, password_hash, created_at)
+        INSERT INTO users (id, username, email, first_name, last_name, password_hash, created_at)
         VALUES ($1, $2, $3, $4, $5, $6, $7)
     `
 
