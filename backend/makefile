@@ -37,4 +37,5 @@ db-create:
 	@echo "Enter migration name: " && read name && \
 	GOOSE_DRIVER=postgres GOOSE_DBSTRING=$(DSN) goose -dir=$(MIGRATION_PATH) create "$$name" sql
 
-
+build-app:
+	docker-compose up -d --build

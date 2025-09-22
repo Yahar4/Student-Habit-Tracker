@@ -45,3 +45,25 @@ func (r *UserRepositoryPostgres) CreateUser(ctx context.Context, user *entities.
 
 	return err
 }
+
+func (r *UserRepositoryPostgres) UsernameExists(ctx context.Context, Username string) (bool, error) {
+	query := `
+        SELECT EXISTS(SELECT 1 FROM users WHERE username = $1 AND deleted_at IS NULL)
+    `
+
+	var exists bool
+	err := r.db.QueryRowContext(ctx, query, Username).Scan(&exists)
+
+	return exists, err
+}
+
+func (r *UserRepositoryPostgres) EmailExists(ctx context.Context, Email string) (bool, error) {
+	query := `
+        SELECT EXISTS(SELECT 1 FROM users WHERE email = $1 AND deleted_at IS NULL)
+    `
+
+	var exists bool
+	err := r.db.QueryRowContext(ctx, query, Email).Scan(&exists)
+
+	return exists, err
+}
