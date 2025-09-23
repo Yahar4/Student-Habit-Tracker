@@ -19,10 +19,11 @@ type UserService struct {
 	jwt    *auth.JWTGenerator
 }
 
-func NewUserService(repo user.UserRepository, logger *zap.SugaredLogger) *UserService {
+func NewUserService(repo user.UserRepository, logger *zap.SugaredLogger, jwt *auth.JWTGenerator) *UserService {
 	return &UserService{
 		repo:   repo,
 		logger: logger,
+		jwt:    jwt,
 	}
 }
 

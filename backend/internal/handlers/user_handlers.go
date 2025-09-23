@@ -42,7 +42,8 @@ func (h *UserHandler) RegisterUserHandler(c echo.Context) error {
 		return err
 	}
 
-	// JWT
+	setRefreshTokenCookie(c, res.RefreshToken)
+	setAccessTokenCookie(c, res.Token)
 
 	return c.JSON(http.StatusCreated, res)
 }
