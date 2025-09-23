@@ -7,6 +7,7 @@ import (
 	"github.com/SHT/internal/entities"
 	"github.com/SHT/internal/entities/requests"
 	"github.com/SHT/internal/repository/user"
+	"github.com/SHT/pkg/auth"
 	"github.com/SHT/pkg/password"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
@@ -15,6 +16,7 @@ import (
 type UserService struct {
 	repo   user.UserRepository
 	logger *zap.SugaredLogger
+	jwt    *auth.JWTGenerator
 }
 
 func NewUserService(repo user.UserRepository, logger *zap.SugaredLogger) *UserService {
@@ -66,15 +68,19 @@ func (s *UserService) CreateUser(ctx context.Context, req *requests.CreateUserRe
 		return nil, err
 	}
 
-	// JWT
-	// пока JWT не реализован, поставил плейсхолдеры для токенов
+	accessToken, refreshToken, err := s.jwt.GenerateTokens(user.ID)
+	if err != nil {
+		s.logger.Error("error generating token: %v", err)
+		return nil, err
+	}
+
 	return &requests.CreateUserResponse{
 		ID:           user.ID.String(),
 		Username:     user.Username,
 		Email:        user.Email,
 		CreatedAt:    user.CreatedAt,
-		Token:        "",
-		RefreshToken: "",
+		Token:        accessToken,
+		RefreshToken: refreshToken,
 	}, nil
 
 }
