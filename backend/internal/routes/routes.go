@@ -14,5 +14,8 @@ func RegisterRoutes(api *echo.Group, uh *handlers.UserHandler) {
 			"status":  "success",
 		})
 	})
-	api.POST("/register", uh.RegisterUserHandler)
+
+	// --- Эндпоинты связанные с аутентификацией ---
+	auth := api.Group("/auth")
+	auth.POST("/register", uh.RegisterUserHandler)
 }
