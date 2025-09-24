@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"github.com/SHT/internal/entities"
@@ -105,4 +106,45 @@ func (s *UserService) DeleteUser(ctx context.Context, userID uuid.UUID) error {
 	}
 
 	return nil
+}
+
+func (s *UserService) Login(ctx context.Context, req *requests.LoginUserRequest) (*entities.User, string, string, error) {
+	// get user
+	user, err := s.repo.GetUserByEmail(ctx, req.Email)
+	if err != nil {
+		if errors.Is(err, custom_errors.ErrUserNotFound) {
+			s.logger.Info("login attempt for non-existent user", zap.String("email", req.Email))
+			return nil, "", "", custom_errors.ErrUserNotFound
+		}
+
+		s.logger.Errorf("failed to get user details: %w", err)
+		return nil, "", "", err
+	}
+
+	// get passes
+	requestPassword := req.Password
+	hashedPassword := user.Password
+
+	// password match
+	match := password.CheckPasswordHash(requestPassword, hashedPassword)
+	if !match {
+		s.logger.Info("wrong password")
+		return nil, "", "", custom_errors.ErrInvalidCredentials
+	}
+	// JWT
+	accessToken, refreshToken, err := s.jwt.GenerateTokens(user.ID)
+	if err != nil {
+		s.logger.Errorf("error generating token: %v", err)
+		return nil, "", "", err
+	}
+
+	// update last login
+	err = s.repo.UpdateLastLogin(ctx, user.ID)
+	if err != nil {
+		s.logger.Errorf("error appeared while trying to login user (service layer to a repo layer): %w", err)
+		return nil, "", "", err
+	}
+
+	// return
+	return user, accessToken, refreshToken, nil
 }

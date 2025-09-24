@@ -11,6 +11,9 @@ type UserRepository interface {
 	CreateUser(ctx context.Context, user *entities.User) error
 	DeleteUser(ctx context.Context, userID uuid.UUID) error
 
+	GetUserByEmail(ctx context.Context, email string) (*entities.User, error)
+	UpdateLastLogin(ctx context.Context, userID uuid.UUID) error
+
 	// Validation
 	CheckIfUserExistsByID(ctx context.Context, userID uuid.UUID) (bool, error)
 

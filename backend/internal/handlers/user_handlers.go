@@ -49,6 +49,48 @@ func (h *UserHandler) RegisterUserHandler(c echo.Context) error {
 	return c.JSON(http.StatusCreated, res)
 }
 
+func (h *UserHandler) LoginUserHandler(c echo.Context) error {
+	ctx, cancel := context.WithTimeout(c.Request().Context(), 5*time.Second)
+	defer cancel()
+
+	var req requests.LoginUserRequest
+	if err := c.Bind(&req); err != nil {
+		h.logger.Errorf("Error parsing the data to a req var: %v", err)
+
+		c.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Internal server error",
+		})
+
+		return err
+	}
+
+	user, accessToken, refreshToken, err := h.userService.Login(ctx, &req)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, map[string]string{
+			"message": "password or email is incorrect",
+		})
+
+		return err
+	}
+
+	setRefreshTokenCookie(c, refreshToken)
+	setAccessTokenCookie(c, accessToken)
+
+	return c.JSON(http.StatusOK, map[string]interface{}{
+		"user": map[string]interface{}{
+			"id":         user.ID,
+			"email":      user.Email,
+			"username":   user.Username,
+			"first_name": user.Firstname,
+			"last_name":  user.Lastname,
+			"created_at": user.CreatedAt.Format(time.RFC3339),
+		},
+		"token":         accessToken,
+		"refresh_token": refreshToken,
+	})
+
+}
+
 func (h *UserHandler) DeleteUserHandler(c echo.Context) error {
 	ctx, cancel := context.WithTimeout(c.Request().Context(), 5*time.Second)
 	defer cancel()

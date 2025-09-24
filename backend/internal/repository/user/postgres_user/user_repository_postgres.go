@@ -2,9 +2,12 @@ package postgres_user
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 
 	"github.com/SHT/internal/entities"
+	"github.com/SHT/internal/entities/custom_errors"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 )
@@ -57,6 +60,45 @@ func (r *UserRepositoryPostgres) DeleteUser(ctx context.Context, userID uuid.UUI
 	_, err := r.db.ExecContext(
 		ctx,
 		query,
+		userID,
+	)
+
+	return err
+}
+
+func (r *UserRepositoryPostgres) GetUserByEmail(ctx context.Context, email string) (*entities.User, error) {
+	query := `
+		SELECT id, username, email, first_name, last_name, password_hash, created_at, updated_at
+		FROM users
+		WHERE email = $1 and deleted_at IS NULL
+	`
+
+	var user entities.User
+	err := r.db.QueryRowContext(ctx, query, email).Scan(
+		&user.ID,
+		&user.Username,
+		&user.Email,
+		&user.Firstname,
+		&user.Lastname,
+		&user.Password,
+		&user.CreatedAt,
+		&user.UpdatedAt,
+	)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, custom_errors.ErrUserNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("failed to scan user: %w", err)
+	}
+
+	return &user, nil
+
+}
+
+func (r *UserRepositoryPostgres) UpdateLastLogin(ctx context.Context, userID uuid.UUID) error {
+	_, err := r.db.ExecContext(ctx,
+		`UPDATE users SET last_login_at = NOW() WHERE id = $1`,
 		userID,
 	)
 
