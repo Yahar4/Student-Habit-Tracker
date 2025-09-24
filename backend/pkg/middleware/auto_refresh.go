@@ -80,4 +80,4 @@ func isJWTError(err error) bool {
 	}
 	msg := strings.ToLower(err.Error())
 	return strings.Contains(msg, "token") || strings.Contains(msg, "jwt") || strings.Contains(msg, "unauthorized")
-
+}

@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/SHT/internal/entities"
+	"github.com/SHT/internal/entities/custom_errors"
 	"github.com/SHT/internal/entities/requests"
 	"github.com/SHT/internal/repository/user"
 	"github.com/SHT/pkg/auth"
@@ -31,7 +32,7 @@ func (s *UserService) CreateUser(ctx context.Context, req *requests.CreateUserRe
 	exists, err := s.repo.UsernameExists(ctx, req.Username)
 	if exists {
 		s.logger.Error("Trying to create user account with an existing username")
-		return nil, err
+		return nil, custom_errors.ErrUsernameTaken
 	}
 	if err != nil {
 		s.logger.Errorf("Error appeared while checking username existance: %w", err)
@@ -40,8 +41,8 @@ func (s *UserService) CreateUser(ctx context.Context, req *requests.CreateUserRe
 
 	exists, err = s.repo.EmailExists(ctx, req.Email)
 	if exists {
-		s.logger.Error("Trying to create user account with an existing email username")
-		return nil, err
+		s.logger.Error("Trying to create user account with an existing email")
+		return nil, custom_errors.ErrEmailTaken
 	}
 	if err != nil {
 		s.logger.Errorf("Error appeared while checking user's email existance: %w", err)
@@ -84,4 +85,24 @@ func (s *UserService) CreateUser(ctx context.Context, req *requests.CreateUserRe
 		RefreshToken: refreshToken,
 	}, nil
 
+}
+
+func (s *UserService) DeleteUser(ctx context.Context, userID uuid.UUID) error {
+	exists, err := s.repo.CheckIfUserExistsByID(ctx, userID)
+	if err != nil {
+		s.logger.Errorf("Error occured while checking user existance: %v", err)
+		return err
+	}
+	if !exists {
+		s.logger.Info("Trying to delete user that doesn't exists")
+		return custom_errors.ErrUserNotExists
+	}
+
+	err = s.repo.DeleteUser(ctx, userID)
+	if err != nil {
+		s.logger.Errorf("Error occured while deleting user: %v", err)
+		return err
+	}
+
+	return nil
 }

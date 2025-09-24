@@ -1,0 +1,9 @@
+package custom_errors
+
+import "errors"
+
+var (
+	ErrUserNotExists = errors.New("User doesn't exist'")
+	ErrUsernameTaken = errors.New("Username is taken")
+	ErrEmailTaken    = errors.New("Email is taken")
+)

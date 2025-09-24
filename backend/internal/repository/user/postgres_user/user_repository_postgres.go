@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/SHT/internal/entities"
+	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 )
 
@@ -46,6 +47,22 @@ func (r *UserRepositoryPostgres) CreateUser(ctx context.Context, user *entities.
 	return err
 }
 
+func (r *UserRepositoryPostgres) DeleteUser(ctx context.Context, userID uuid.UUID) error {
+	query := `
+        UPDATE users
+        SET deleted_at = NOW()
+        WHERE id = $1
+    `
+
+	_, err := r.db.ExecContext(
+		ctx,
+		query,
+		userID,
+	)
+
+	return err
+}
+
 func (r *UserRepositoryPostgres) UsernameExists(ctx context.Context, Username string) (bool, error) {
 	query := `
         SELECT EXISTS(SELECT 1 FROM users WHERE username = $1 AND deleted_at IS NULL)
@@ -53,6 +70,17 @@ func (r *UserRepositoryPostgres) UsernameExists(ctx context.Context, Username st
 
 	var exists bool
 	err := r.db.QueryRowContext(ctx, query, Username).Scan(&exists)
+
+	return exists, err
+}
+
+func (r *UserRepositoryPostgres) CheckIfUserExistsByID(ctx context.Context, userID uuid.UUID) (bool, error) {
+	query := `
+		SELECT EXISTS(SELECT 1 FROM users WHERE id = $1 AND deleted_at IS NULL)
+	`
+
+	var exists bool
+	err := r.db.QueryRowContext(ctx, query, userID).Scan(&exists)
 
 	return exists, err
 }

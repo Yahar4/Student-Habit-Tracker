@@ -7,6 +7,7 @@ import (
 
 	"github.com/SHT/internal/entities/requests"
 	"github.com/SHT/internal/service"
+	"github.com/google/uuid"
 	"github.com/labstack/echo/v4"
 	"go.uber.org/zap"
 )
@@ -46,4 +47,21 @@ func (h *UserHandler) RegisterUserHandler(c echo.Context) error {
 	setAccessTokenCookie(c, res.Token)
 
 	return c.JSON(http.StatusCreated, res)
+}
+
+func (h *UserHandler) DeleteUserHandler(c echo.Context) error {
+	ctx, cancel := context.WithTimeout(c.Request().Context(), 5*time.Second)
+	defer cancel()
+
+	userIDStr := c.Param("id")
+	userID, _ := uuid.Parse(userIDStr)
+
+	err := h.userService.DeleteUser(ctx, userID)
+	if err != nil {
+		return err
+	}
+
+	return c.JSON(http.StatusOK, map[string]string{
+		"message": "Your account was successfully deleted",
+	})
 }
