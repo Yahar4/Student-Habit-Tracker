@@ -66,6 +66,34 @@ func (r *UserRepositoryPostgres) DeleteUser(ctx context.Context, userID uuid.UUI
 	return err
 }
 
+func (r *UserRepositoryPostgres) GetUserByID(ctx context.Context, userID uuid.UUID) (*entities.User, error) {
+	query := `
+        SELECT id, username, email, first_name, last_name, created_at, updated_at 
+        FROM users
+        WHERE id = $1 AND deleted_at IS NULL
+    `
+
+	var user entities.User
+	err := r.db.QueryRowContext(ctx, query, userID).Scan(
+		&user.ID,
+		&user.Username,
+		&user.Email,
+		&user.Firstname,
+		&user.Lastname,
+		&user.CreatedAt,
+		&user.UpdatedAt,
+	)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, custom_errors.ErrUserNotExists
+	}
+	if err != nil {
+		return nil, fmt.Errorf("failed to scan user: %w", err)
+	}
+
+	return &user, nil
+}
+
 func (r *UserRepositoryPostgres) GetUserByEmail(ctx context.Context, email string) (*entities.User, error) {
 	query := `
 		SELECT id, username, email, first_name, last_name, password_hash, created_at, updated_at

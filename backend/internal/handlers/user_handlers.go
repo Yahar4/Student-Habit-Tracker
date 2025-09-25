@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/SHT/internal/entities"
 	"github.com/SHT/internal/entities/requests"
 	"github.com/SHT/internal/service"
 	"github.com/google/uuid"
@@ -106,4 +107,34 @@ func (h *UserHandler) DeleteUserHandler(c echo.Context) error {
 	return c.JSON(http.StatusOK, map[string]string{
 		"message": "Your account was successfully deleted",
 	})
+}
+
+func (h *UserHandler) GetUserProfileHandler(c echo.Context) error {
+	ctx, cancel := context.WithTimeout(c.Request().Context(), 5*time.Second)
+	defer cancel()
+
+	userID, ok := c.Get("user_id").(uuid.UUID)
+	if !ok {
+		return c.JSON(http.StatusUnauthorized, map[string]string{
+			"error": "User unathorized",
+		})
+	}
+
+	user, err := h.userService.GetUser(ctx, userID)
+	if err != nil {
+		return c.JSON(http.StatusNotFound, map[string]string{
+			"error": "user not exists",
+		})
+	}
+
+	resp := entities.Profile{
+		ID:        user.ID,
+		Firstname: user.Firstname,
+		Lastname:  user.Lastname,
+		Email:     user.Email,
+		CreatedAt: user.CreatedAt,
+		UpdatedAt: user.UpdatedAt,
+	}
+
+	return c.JSON(http.StatusOK, resp)
 }

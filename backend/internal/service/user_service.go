@@ -108,6 +108,36 @@ func (s *UserService) DeleteUser(ctx context.Context, userID uuid.UUID) error {
 	return nil
 }
 
+func (s *UserService) GetUser(ctx context.Context, userID uuid.UUID) (*entities.User, error) {
+	exists, err := s.repo.CheckIfUserExistsByID(ctx, userID)
+	if err != nil {
+		s.logger.Errorf("error while checking user existance %v", err)
+		return nil, err
+	}
+	if !exists {
+		s.logger.Errorln("user doesn't 'exists")
+		return nil, custom_errors.ErrUserNotExists
+	}
+
+	user, err := s.repo.GetUserByID(ctx, userID)
+	if err != nil {
+		s.logger.Errorf("error while getting user from database %v", err)
+		return nil, err
+	}
+
+	s.logger.Infof("succesfully retrieving user by ID: %s", user.ID)
+
+	return &entities.User{
+		ID:        user.ID,
+		Username:  user.Username,
+		Firstname: user.Firstname,
+		Lastname:  user.Lastname,
+		Email:     user.Email,
+		CreatedAt: user.CreatedAt,
+		UpdatedAt: user.UpdatedAt,
+	}, nil
+}
+
 func (s *UserService) Login(ctx context.Context, req *requests.LoginUserRequest) (*entities.User, string, string, error) {
 	// get user
 	user, err := s.repo.GetUserByEmail(ctx, req.Email)
