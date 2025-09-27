@@ -25,6 +25,17 @@ func NewUserHandler(service *service.UserService, logger *zap.SugaredLogger) *Us
 	}
 }
 
+// RegisterUserHandler godoc
+// @Summary Register a new user
+// @Description Create a new user account
+// @Tags auth
+// @Accept json
+// @Produce json
+// @Param request body requests.CreateUserRequest true "User registration data"
+// @Success 201 {object} map[string]interface{} "User created successfully"
+// @Failure 400 {object} map[string]string "Invalid request body"
+// @Failure 500 {object} map[string]string "Internal server error"
+// @Router /auth/register [post]
 func (h *UserHandler) RegisterUserHandler(c echo.Context) error {
 	// 5 секундный таймаут
 	ctx, cancel := context.WithTimeout(c.Request().Context(), 5*time.Second)
@@ -50,6 +61,17 @@ func (h *UserHandler) RegisterUserHandler(c echo.Context) error {
 	return c.JSON(http.StatusCreated, res)
 }
 
+// LoginUserHandler godoc
+// @Summary User login
+// @Description Authenticate user and return tokens
+// @Tags auth
+// @Accept json
+// @Produce json
+// @Param request body requests.LoginUserRequest true "Login credentials"
+// @Success 200 {object} map[string]interface{} "Login successful"
+// @Failure 400 {object} map[string]string "Invalid credentials"
+// @Failure 500 {object} map[string]string "Internal server error"
+// @Router /auth/login [post]
 func (h *UserHandler) LoginUserHandler(c echo.Context) error {
 	ctx, cancel := context.WithTimeout(c.Request().Context(), 5*time.Second)
 	defer cancel()
@@ -92,6 +114,19 @@ func (h *UserHandler) LoginUserHandler(c echo.Context) error {
 
 }
 
+// DeleteUserHandler godoc
+// @Summary Delete user account
+// @Description Delete user account by ID (requires authentication)
+// @Tags users
+// @Accept json
+// @Produce json
+// @Param id path string true "User ID"
+// @Security ApiKeyAuth
+// @Success 200 {object} map[string]string "User deleted successfully"
+// @Failure 401 {object} map[string]string "Unauthorized"
+// @Failure 404 {object} map[string]string "User not found"
+// @Failure 500 {object} map[string]string "Internal server error"
+// @Router /user/{id} [delete]
 func (h *UserHandler) DeleteUserHandler(c echo.Context) error {
 	ctx, cancel := context.WithTimeout(c.Request().Context(), 5*time.Second)
 	defer cancel()
@@ -109,6 +144,17 @@ func (h *UserHandler) DeleteUserHandler(c echo.Context) error {
 	})
 }
 
+// GetUserProfileHandler godoc
+// @Summary Get user profile
+// @Description Get current user profile information (requires authentication)
+// @Tags users
+// @Accept json
+// @Produce json
+// @Security ApiKeyAuth
+// @Success 200 {object} entities.Profile "User profile data"
+// @Failure 401 {object} map[string]string "Unauthorized"
+// @Failure 404 {object} map[string]string "User not found"
+// @Router /profile [get]
 func (h *UserHandler) GetUserProfileHandler(c echo.Context) error {
 	ctx, cancel := context.WithTimeout(c.Request().Context(), 5*time.Second)
 	defer cancel()

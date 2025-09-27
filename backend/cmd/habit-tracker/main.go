@@ -12,8 +12,22 @@ import (
 	"github.com/SHT/pkg/logger"
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
+
+	_ "github.com/SHT/docs"
+	echoSwagger "github.com/swaggo/echo-swagger"
 )
 
+// @title SHT API
+// @version 1.0
+// @description API для проекта SHT
+
+// @contact.name API Support
+// @contact.email support@sht.ru
+
+// @host localhost:8080
+// @BasePath /api/v1
+
+// @description JWT Token (формат: "Bearer {token}")
 func main() {
 	// имплементация логера
 	l := logger.CreateLogger()
@@ -31,6 +45,8 @@ func main() {
 	s := httpserver.NewServer(":8080", db)
 
 	e := echo.New()
+
+	e.GET("/swagger/*", echoSwagger.WrapHandler)
 
 	// корс для фронтенда
 	e.Use(middleware.CORSWithConfig(middleware.CORSConfig{

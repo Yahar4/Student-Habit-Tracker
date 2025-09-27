@@ -17,6 +17,7 @@ func RegisterRoutes(api *echo.Group, uh *handlers.UserHandler) {
 	private := api.Group("")
 	private.Use(middleware.RequireToken([]byte(envs.JWTSecret)))
 
+	// --- Приватные эндпоинты ---
 	private.DELETE("/user/:id", uh.DeleteUserHandler)
 	private.GET("/profile", uh.GetUserProfileHandler)
 }
