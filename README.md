@@ -38,5 +38,5 @@ make db-up
 
 Для того чтобы получить доступ к докам, просто разверните приложение у себя, а после зайдите на
 ```
-localhost:8080/swagger
+http://localhost:8080/swagger/index.html
 ```
