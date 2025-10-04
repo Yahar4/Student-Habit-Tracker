@@ -210,3 +210,14 @@ func (h *UserHandler) UpdateUserHandler(c echo.Context) error {
 		"message": "User credentials were successfully updated",
 	})
 }
+
+func (h *UserHandler) LogoutUserHandler(c echo.Context) error {
+	if _, ok := c.Get("sessionID").(string); ok {
+		deleteCookie(c, "access_token")
+		deleteCookie(c, "refresh_token")
+	}
+
+	return c.JSON(http.StatusOK, map[string]string{
+		"message": "logout successful",
+	})
+}
