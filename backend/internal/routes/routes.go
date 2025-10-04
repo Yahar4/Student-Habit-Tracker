@@ -8,18 +8,24 @@ import (
 )
 
 func RegisterRoutes(api *echo.Group, uh *handlers.UserHandler) {
-	// --- Эндпоинты связанные с аутентификацией ---
+	// --- Апи группы для удобной структуры ---
 	auth := api.Group("/auth")
+	private := api.Group("")
+
+	// --- Эндпоинты связанные с аутентификацией ---
 	auth.POST("/register", uh.RegisterUserHandler)
 	auth.POST("/login", uh.LoginUserHandler)
 	auth.POST("/logout", uh.LogoutUserHandler)
 
 	// --- Проверка того что юзер вошел в аккаунт ---
-	private := api.Group("")
+	// Обычный middleware
 	private.Use(middleware.RequireToken([]byte(envs.JWTSecret)))
 
 	// --- Приватные эндпоинты ---
+	// CRUD операции
 	private.DELETE("/user/:id", uh.DeleteUserHandler)
 	private.PUT("/user/:id", uh.UpdateUserHandler)
+
+	// --- Профиль ---
 	private.GET("/profile", uh.GetUserProfileHandler)
 }
