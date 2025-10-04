@@ -66,6 +66,32 @@ func (r *UserRepositoryPostgres) DeleteUser(ctx context.Context, userID uuid.UUI
 	return err
 }
 
+func (r *UserRepositoryPostgres) UpdateUserCredentials(ctx context.Context, updateUserData *entities.Profile) error {
+	query := `
+		UPDATE users
+        SET username = $1, email = $2, first_name = $3, last_name = $4, updated_at = NOW()
+        WHERE id = $5
+        RETURNING username, email, updated_at
+	`
+
+	err := r.db.QueryRowContext(
+		ctx,
+		query,
+		updateUserData.Username,
+		updateUserData.Email,
+		updateUserData.Firstname,
+		updateUserData.Lastname,
+		updateUserData.ID,
+	).Scan(
+		&updateUserData.Username,
+		&updateUserData.Email,
+		&updateUserData.CreatedAt,
+	)
+
+	return err
+
+}
+
 func (r *UserRepositoryPostgres) GetUserByID(ctx context.Context, userID uuid.UUID) (*entities.User, error) {
 	query := `
         SELECT id, username, email, first_name, last_name, created_at, updated_at 

@@ -23,3 +23,12 @@ type LoginUserRequest struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`
 }
+
+type UpdateUserRequest struct {
+	Username  *string `json:"username,omitempty" validate:"omitempty,min=3,max=50"`
+	Email     *string `json:"email,omitempty" validate:"omitempty,email"`
+	Firstname *string `json:"firstname,omitempty" validate:"omitempty,max=100"`
+	Lastname  *string `json:"lastname,omitempty" validate:"omitempty,max=100"`
+	AvatarURL *string `json:"avatar_url" validate:"omitempty"`
+	Bio       *string `json:"bio" validate:"omitempty"`
+}

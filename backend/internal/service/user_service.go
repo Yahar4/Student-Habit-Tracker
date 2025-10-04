@@ -108,6 +108,42 @@ func (s *UserService) DeleteUser(ctx context.Context, userID uuid.UUID) error {
 	return nil
 }
 
+func (s *UserService) UpdateUserData(ctx context.Context, req *requests.UpdateUserRequest, userID uuid.UUID) error {
+	if req == nil {
+		s.logger.Errorf("request can't be nil")
+		return custom_errors.ErrEmptyRequest
+	}
+
+	user, err := s.repo.GetUserByID(ctx, userID)
+	if err != nil {
+		s.logger.Errorf("failed to get user details: %w", err)
+		return err
+	}
+
+	updateUserData := *user
+
+	if req.Username != nil {
+		updateUserData.Username = *req.Username
+	}
+	if req.Email != nil {
+		updateUserData.Email = *req.Email
+	}
+	if req.Firstname != nil {
+		updateUserData.Firstname = *req.Firstname
+	}
+	if req.Lastname != nil {
+		updateUserData.Lastname = *req.Lastname
+	}
+
+	err = s.repo.UpdateUserCredentials(ctx, &updateUserData)
+	if err != nil {
+		s.logger.Errorf("Error updating user: %v", err)
+		return err
+	}
+
+	return nil
+}
+
 func (s *UserService) GetUser(ctx context.Context, userID uuid.UUID) (*entities.User, error) {
 	exists, err := s.repo.CheckIfUserExistsByID(ctx, userID)
 	if err != nil {

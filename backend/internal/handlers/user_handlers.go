@@ -184,3 +184,29 @@ func (h *UserHandler) GetUserProfileHandler(c echo.Context) error {
 
 	return c.JSON(http.StatusOK, resp)
 }
+
+func (h *UserHandler) UpdateUserHandler(c echo.Context) error {
+	idStr := c.Param("id")
+	userID, err := uuid.Parse(idStr)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{
+			"message": "Invalid user ID format",
+		})
+	}
+
+	var req requests.UpdateUserRequest
+	if err := c.Bind(&req); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{
+			"message": "Invalid data",
+		})
+	}
+
+	err = h.userService.UpdateUserData(c.Request().Context(), &req, userID)
+	if err != nil {
+		return err
+	}
+
+	return c.JSON(http.StatusOK, map[string]string{
+		"message": "User credentials were successfully updated",
+	})
+}

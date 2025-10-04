@@ -8,4 +8,5 @@ var (
 	ErrEmailTaken         = errors.New("Email is taken")
 	ErrUserNotFound       = errors.New("User not found")
 	ErrInvalidCredentials = errors.New("Invalid user credentials")
+	ErrEmptyRequest = errors.New("Empty request")
 )

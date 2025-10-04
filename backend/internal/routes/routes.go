@@ -19,5 +19,6 @@ func RegisterRoutes(api *echo.Group, uh *handlers.UserHandler) {
 
 	// --- Приватные эндпоинты ---
 	private.DELETE("/user/:id", uh.DeleteUserHandler)
+	private.PUT("/user/:id", uh.UpdateUserHandler)
 	private.GET("/profile", uh.GetUserProfileHandler)
 }
