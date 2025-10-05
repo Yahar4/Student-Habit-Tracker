@@ -66,7 +66,7 @@ func (r *UserRepositoryPostgres) DeleteUser(ctx context.Context, userID uuid.UUI
 	return err
 }
 
-func (r *UserRepositoryPostgres) UpdateUserCredentials(ctx context.Context, updateUserData *entities.Profile) error {
+func (r *UserRepositoryPostgres) UpdateUserCredentials(ctx context.Context, updateUserData *entities.User) error {
 	query := `
 		UPDATE users
         SET username = $1, email = $2, first_name = $3, last_name = $4, updated_at = NOW()
