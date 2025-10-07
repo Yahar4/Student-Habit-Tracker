@@ -266,6 +266,15 @@ func (h *UserHandler) UpdateUserHandler(c echo.Context) error {
 	})
 }
 
+// LogoutUserHandler godoc
+// @Summary Logout user
+// @Description Logout current user using cookies
+// @Tags users
+// @Accept json
+// @Produce json
+// @Security ApiKeyAuth
+// @Success 200 {object} map[string]string "logout successful"
+// @Router /auth/logout [post]
 func (h *UserHandler) LogoutUserHandler(c echo.Context) error {
 	if _, ok := c.Get("sessionID").(string); ok {
 		deleteCookie(c, "access_token")
