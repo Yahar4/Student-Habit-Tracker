@@ -2,12 +2,14 @@ package handlers
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"time"
 
 	"github.com/SHT/internal/entities"
 	"github.com/SHT/internal/entities/requests"
 	"github.com/SHT/internal/service"
+	"github.com/go-playground/validator"
 	"github.com/google/uuid"
 	"github.com/labstack/echo/v4"
 	"go.uber.org/zap"
@@ -16,12 +18,14 @@ import (
 type UserHandler struct {
 	userService *service.UserService
 	logger      *zap.SugaredLogger
+	validator   *validator.Validate
 }
 
 func NewUserHandler(service *service.UserService, logger *zap.SugaredLogger) *UserHandler {
 	return &UserHandler{
 		userService: service,
 		logger:      logger,
+		validator:   validator.New(),
 	}
 }
 
@@ -47,6 +51,19 @@ func (h *UserHandler) RegisterUserHandler(c echo.Context) error {
 			"error":   "Invalid request body",
 			"details": err.Error(),
 		})
+	}
+
+	if err := h.validator.Struct(req); err != nil {
+		var validationErrors validator.ValidationErrors
+		errors.As(err, &validationErrors)
+
+		h.logger.Errorf("validation failed %s", validationErrors)
+
+		c.JSON(http.StatusBadRequest, map[string]string{
+			"error": "Invalid request body",
+		})
+
+		return validationErrors
 	}
 
 	res, err := h.userService.CreateUser(ctx, &req)
@@ -85,6 +102,19 @@ func (h *UserHandler) LoginUserHandler(c echo.Context) error {
 		})
 
 		return err
+	}
+
+	if err := h.validator.Struct(req); err != nil {
+		var validationError validator.ValidationErrors
+		errors.As(err, &validationError)
+
+		h.logger.Errorf("validation failed %s", validationError)
+
+		c.JSON(http.StatusBadRequest, map[string]string{
+			"error": "Invalid request body",
+		})
+
+		return validationError
 	}
 
 	user, accessToken, refreshToken, err := h.userService.Login(ctx, &req)
@@ -199,6 +229,19 @@ func (h *UserHandler) UpdateUserHandler(c echo.Context) error {
 		return c.JSON(http.StatusBadRequest, map[string]string{
 			"message": "Invalid data",
 		})
+	}
+
+	if err := h.validator.Struct(req); err != nil {
+		var validationError validator.ValidationErrors
+		errors.As(err, &validationError)
+
+		h.logger.Errorf("validation failed %s", validationError)
+
+		c.JSON(http.StatusBadRequest, map[string]string{
+			"error": "Invalid request body",
+		})
+
+		return validationError
 	}
 
 	err = h.userService.UpdateUserData(c.Request().Context(), &req, userID)

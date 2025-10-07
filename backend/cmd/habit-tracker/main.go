@@ -34,6 +34,7 @@ func main() {
 
 	// красивый логгер
 	sugar := l.Sugar()
+	defer sugar.Sync()
 
 	// подключение к базе данных
 	db, err := database.ConnectDB(sugar)
