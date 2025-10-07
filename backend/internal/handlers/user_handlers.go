@@ -215,6 +215,18 @@ func (h *UserHandler) GetUserProfileHandler(c echo.Context) error {
 	return c.JSON(http.StatusOK, resp)
 }
 
+// UpdateUserHandler godoc
+// @Summary Update user profile
+// @Description Update current user profile information
+// @Tags users
+// @Accept json
+// @Produce json
+// @Security ApiKeyAuth
+// @Success 200 {object} map[string]string "User credentials were successfully updated"
+// @Failure 400 {object} map[string]string "Invalid user ID format"
+// @Failure 400 {object} map[string]string "Invalid data"
+// @Failure 400 {object} map[string]string "Invalid request body"
+// @Router /user/:id [put]
 func (h *UserHandler) UpdateUserHandler(c echo.Context) error {
 	idStr := c.Param("id")
 	userID, err := uuid.Parse(idStr)
