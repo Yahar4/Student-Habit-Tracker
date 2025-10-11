@@ -5,6 +5,7 @@ import (
 
 	"github.com/SHT/internal/entities/envs"
 	"github.com/SHT/internal/handlers"
+	"github.com/SHT/internal/repository/habits/postgres_habits"
 	"github.com/SHT/internal/repository/user/postgres_user"
 	"github.com/SHT/internal/routes"
 	"github.com/SHT/internal/service"
@@ -37,7 +38,11 @@ func (s *Server) Run(e *echo.Echo, sugar *zap.SugaredLogger, database *sqlx.DB) 
 	userService := service.NewUserService(userRepo, sugar, jwt)
 	userHandler := handlers.NewUserHandler(userService, sugar)
 
-	routes.RegisterRoutes(api, userHandler)
+	habitRepo := postgres_habits.NewHabitRepoPostgres(database)
+	habitService := service.NewHabitService(habitRepo, sugar)
+	habitHandler := handlers.NewHabitHandler(habitService, sugar)
+
+	routes.RegisterRoutes(api, userHandler, habitHandler)
 
 	e.Logger.Fatal(e.Start(s.Address))
 

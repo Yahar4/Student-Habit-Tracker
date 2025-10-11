@@ -10,7 +10,7 @@ import (
 type UserRepository interface {
 	CreateUser(ctx context.Context, user *entities.User) error
 	DeleteUser(ctx context.Context, userID uuid.UUID) error
-	UpdateUserCredentials(ctx context.Context, updateUserData*entities.User) error
+	UpdateUserCredentials(ctx context.Context, updateUserData *entities.User) error
 
 	GetUserByID(ctx context.Context, userID uuid.UUID) (*entities.User, error)
 	GetUserByEmail(ctx context.Context, email string) (*entities.User, error)

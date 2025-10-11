@@ -1,6 +1,10 @@
 package requests
 
-import "time"
+import (
+	"time"
+
+	"github.com/google/uuid"
+)
 
 type CreateUserRequest struct {
 	Username  string `json:"username" validate:"required,min=3,max=50"`
@@ -31,4 +35,16 @@ type UpdateUserRequest struct {
 	Lastname  *string `json:"lastname,omitempty" validate:"omitempty,max=100"`
 	AvatarURL *string `json:"avatar_url" validate:"omitempty"`
 	Bio       *string `json:"bio" validate:"omitempty"`
+}
+
+type CreateHabitRequest struct {
+	UserID    uuid.UUID `json:"user_id"`
+	Title     string    `json:"title"`
+	StartDate time.Time `json:"start_date"`
+	Active    bool      `json:"active"`
+}
+
+type CreateHabitResponse struct {
+	ID      uuid.UUID `json:"id"`
+	Message string    `json:"message"`
 }

@@ -7,7 +7,7 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-func RegisterRoutes(api *echo.Group, uh *handlers.UserHandler) {
+func RegisterRoutes(api *echo.Group, uh *handlers.UserHandler, habith *handlers.HabitHandler) {
 	// --- Апи группы для удобной структуры ---
 	auth := api.Group("/auth")
 	private := api.Group("")
@@ -28,4 +28,7 @@ func RegisterRoutes(api *echo.Group, uh *handlers.UserHandler) {
 
 	// --- Профиль ---
 	private.GET("/profile", uh.GetUserProfileHandler)
+
+	// --- Привычки ---
+	private.POST("/habits", habith.CreateHabitHandler)
 }

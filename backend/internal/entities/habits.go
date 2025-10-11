@@ -7,15 +7,15 @@ import (
 )
 
 type Habit struct {
-	ID            uuid.UUID  `db:"id" json:"id"`
-	UserID        uuid.UUID  `db:"user_id" json:"user_id"`
-	Title         string     `db:"title" json:"title"`
-	StartDate     time.Time  `db:"start_date" json:"start_date"`
-	Active        bool       `db:"active" json:"active"`
-	CurrentStreak int        `db:"current_streak" json:"current_streak"`
-	LongestStreak int        `db:"longest_streak" json:"longest_streak"`
-	LastCompleted *time.Time `db:"last_completed" json:"last_completed,omitempty"`
-	CreatedAt     time.Time  `db:"created_at" json:"created_at"`
-	UpdatedAt     time.Time  `db:"updated_at" json:"updated_at"`
-	DeletedAt     *time.Time `db:"deleted_at" json:"deleted_at,omitempty"`
+	ID            uuid.UUID  `json:"id" validate:"required"`
+	UserID        uuid.UUID  `json:"user_id" validate:"required"`
+	Title         string     `json:"title" validate:"required,max=100,min=1"`
+	StartDate     time.Time  `json:"start_date" validate:"required"`
+	Active        bool       `json:"active"`
+	CurrentStreak int        `json:"current_streak" validate:"min=0"`
+	LongestStreak int        `json:"longest_streak" validate:"min=0"`
+	LastCompleted *time.Time `json:"last_completed,omitempty" validate:"omitempty"`
+	CreatedAt     time.Time  `json:"created_at" validate:"required"`
+	UpdatedAt     time.Time  `json:"updated_at" validate:"required"`
+	DeletedAt     *time.Time `json:"deleted_at,omitempty" validate:"omitempty"`
 }
