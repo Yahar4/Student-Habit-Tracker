@@ -38,7 +38,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_SHT_internal_entities_requests.LoginUserRequest"
+                            "$ref": "#/definitions/requests.LoginUserRequest"
                         }
                     }
                 ],
@@ -71,6 +71,37 @@ const docTemplate = `{
                 }
             }
         },
+        "/auth/logout": {
+            "post": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Logout current user using cookies",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "Logout user",
+                "responses": {
+                    "200": {
+                        "description": "logout successful",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/auth/register": {
             "post": {
                 "description": "Create a new user account",
@@ -91,7 +122,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/github_com_SHT_internal_entities_requests.CreateUserRequest"
+                            "$ref": "#/definitions/requests.CreateUserRequest"
                         }
                     }
                 ],
@@ -146,7 +177,7 @@ const docTemplate = `{
                     "200": {
                         "description": "User profile data",
                         "schema": {
-                            "$ref": "#/definitions/github_com_SHT_internal_entities.Profile"
+                            "$ref": "#/definitions/entities.Profile"
                         }
                     },
                     "401": {
@@ -160,6 +191,46 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "User not found",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/user/:id": {
+            "put": {
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "description": "Update current user profile information",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "users"
+                ],
+                "summary": "Update user profile",
+                "responses": {
+                    "200": {
+                        "description": "User credentials were successfully updated",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request body",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -239,7 +310,7 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "github_com_SHT_internal_entities.Profile": {
+        "entities.Profile": {
             "type": "object",
             "properties": {
                 "created_at": {
@@ -265,7 +336,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_SHT_internal_entities_requests.CreateUserRequest": {
+        "requests.CreateUserRequest": {
             "type": "object",
             "required": [
                 "email",
@@ -295,7 +366,7 @@ const docTemplate = `{
                 }
             }
         },
-        "github_com_SHT_internal_entities_requests.LoginUserRequest": {
+        "requests.LoginUserRequest": {
             "type": "object",
             "properties": {
                 "email": {
