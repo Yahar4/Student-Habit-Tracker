@@ -9,6 +9,7 @@ import (
 	"github.com/SHT/internal/entities/requests"
 	"github.com/SHT/internal/service"
 	"github.com/go-playground/validator"
+	"github.com/google/uuid"
 	"github.com/labstack/echo/v4"
 	"go.uber.org/zap"
 )
@@ -38,6 +39,15 @@ func (h *HabitHandler) CreateHabitHandler(c echo.Context) error {
 			"details": err.Error(),
 		})
 	}
+
+	userID, ok := c.Get("user_id").(uuid.UUID)
+	if !ok {
+		return c.JSON(http.StatusUnauthorized, map[string]string{
+			"error": "User unathorized",
+		})
+	}
+
+	req.UserID = userID
 
 	if err := h.validator.Struct(req); err != nil {
 		var validationErrors validator.ValidationErrors

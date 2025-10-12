@@ -20,7 +20,7 @@ func NewHabitRepoPostgres(database *sqlx.DB) *HabitRepositryPostgres {
 
 func (r *HabitRepositryPostgres) CreateHabit(ctx context.Context, habit *entities.Habit) error {
 	query := `
-		INSERT INTO users (id, user_id, title, start_date, active, current_streak, longest_streak, last_completed, created_at, updated_at, deleted_at)
+		INSERT INTO habits (id, user_id, title, start_date, active, current_streak, longest_streak, last_completed, created_at, updated_at, deleted_at)
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
 	`
 
