@@ -3,6 +3,7 @@ package requests
 import (
 	"time"
 
+	"github.com/SHT/internal/entities"
 	"github.com/google/uuid"
 )
 
@@ -47,4 +48,8 @@ type CreateHabitRequest struct {
 type CreateHabitResponse struct {
 	ID      uuid.UUID `json:"id"`
 	Message string    `json:"message"`
+}
+
+type GetUserHabitsResponse struct {
+	HabitsList []*entities.Habit `json:"habits_list"`
 }

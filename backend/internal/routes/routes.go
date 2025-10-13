@@ -31,4 +31,5 @@ func RegisterRoutes(api *echo.Group, uh *handlers.UserHandler, habith *handlers.
 
 	// --- Привычки ---
 	private.POST("/habits", habith.CreateHabitHandler)
+	private.GET("/habits", habith.GetUserHabitsHandler)
 }

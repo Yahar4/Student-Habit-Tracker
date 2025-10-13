@@ -70,3 +70,23 @@ func (h *HabitHandler) CreateHabitHandler(c echo.Context) error {
 
 	return c.JSON(http.StatusCreated, res)
 }
+
+func (h *HabitHandler) GetUserHabitsHandler(c echo.Context) error {
+	ctx, cancel := context.WithTimeout(c.Request().Context(), 5*time.Second)
+	defer cancel()
+
+	userID, ok := c.Get("user_id").(uuid.UUID)
+	if !ok {
+		return c.JSON(http.StatusUnauthorized, map[string]string{
+			"error": "User unathorized",
+		})
+	}
+
+	res, err := h.habitService.GetUserSpecificHabits(ctx, userID)
+	if err != nil {
+		h.logger.Errorf("error getting user's habits: %w", err)
+		return err
+	}
+
+	return c.JSON(http.StatusOK, res)
+}

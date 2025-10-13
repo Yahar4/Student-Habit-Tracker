@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/SHT/internal/entities"
+	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 )
 
@@ -49,4 +50,30 @@ func (r *HabitRepositryPostgres) CreateHabit(ctx context.Context, habit *entitie
 	}
 
 	return err
+}
+
+func (r *HabitRepositryPostgres) GetUserHabitsByID(ctx context.Context, userID uuid.UUID) ([]*entities.Habit, error) {
+	var habits []*entities.Habit
+
+	query := `
+        SELECT 
+            id, user_id, title, start_date, active,
+            current_streak, longest_streak, last_completed,
+            created_at, updated_at, deleted_at
+        FROM habits 
+        WHERE user_id = $1 
+            AND deleted_at IS NULL
+        ORDER BY created_at DESC
+    `
+
+	err := r.db.SelectContext(ctx, &habits, query, userID)
+	if err != nil {
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+
+		return nil, fmt.Errorf("postgres: %w", err)
+	}
+
+	return habits, nil
 }

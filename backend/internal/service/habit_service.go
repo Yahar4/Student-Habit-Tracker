@@ -58,3 +58,17 @@ func (s *HabitService) CreateHabit(ctx context.Context, req *requests.CreateHabi
 		Message: "Habit created successfully",
 	}, nil
 }
+
+// TODO: скорее всего придется переименовать некоторые функции в угоду читаемости
+// IDEA: думаю что этот функционал будет привязан уже к пользовательскому дэшборду
+func (s *HabitService) GetUserSpecificHabits(ctx context.Context, userID uuid.UUID) (*requests.GetUserHabitsResponse, error) {
+	habits, err := s.repo.GetUserHabitsByID(ctx, userID)
+	if err != nil {
+		s.logger.Errorf("error while getting specific user's habits: %w", err)
+		return nil, err
+	}
+
+	return &requests.GetUserHabitsResponse{
+		HabitsList: habits,
+	}, nil
+}
