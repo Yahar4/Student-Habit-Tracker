@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/SHT/internal/entities"
+	"github.com/SHT/internal/entities/custom_errors"
 	"github.com/SHT/internal/entities/requests"
 	"github.com/SHT/internal/repository/habits"
 	"github.com/google/uuid"
@@ -76,8 +77,12 @@ func (s *HabitService) GetUserSpecificHabits(ctx context.Context, userID uuid.UU
 func (s *HabitService) UpdateHabitData(ctx context.Context, habitID uuid.UUID, userID uuid.UUID, req *requests.UpdateHabitRequest) error {
 	habit, err := s.repo.GetHabitByID(ctx, habitID)
 	if err != nil {
-		s.logger.Errorf("error whil getting habit: %w", err)
+		s.logger.Errorf("error while getting habit: %w", err)
 		return err
+	}
+
+	if habit.UserID != userID {
+		return custom_errors.ErrAccessDenied
 	}
 
 	updateHabitData := *habit

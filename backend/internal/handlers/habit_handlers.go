@@ -140,6 +140,10 @@ func (h *HabitHandler) UpdateHabitHandler(c echo.Context) error {
 			return c.JSON(http.StatusNotFound, map[string]string{
 				"error": "Habit not found",
 			})
+		case errors.Is(err, custom_errors.ErrAccessDenied):
+			return c.JSON(http.StatusUnauthorized, map[string]string{
+				"error": "You cannot change that habit",
+			})
 		default:
 			return c.JSON(http.StatusInternalServerError, map[string]string{
 				"error": "Internal server error",
