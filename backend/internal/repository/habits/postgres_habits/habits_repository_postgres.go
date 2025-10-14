@@ -100,6 +100,40 @@ func (r *HabitRepositryPostgres) UpdateHabitData(ctx context.Context, updateHabi
 	return nil
 }
 
+func (r *HabitRepositryPostgres) DeleteHabit(ctx context.Context, habitID uuid.UUID) error {
+	query := `
+        UPDATE habits 
+        SET 
+            deleted_at = $1,
+            updated_at = $2,
+            active = false
+        WHERE id = $3 
+            AND deleted_at IS NULL
+    `
+
+	result, err := r.db.ExecContext(
+		ctx,
+		query,
+		time.Now(),
+		time.Now(),
+		habitID,
+	)
+
+	if err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		return fmt.Errorf("postgres: %w", err)
+	}
+
+	rowsAffected, _ := result.RowsAffected()
+	if rowsAffected == 0 {
+		return errors.New("habit not found")
+	}
+
+	return nil
+}
+
 func (r *HabitRepositryPostgres) GetHabitByID(ctx context.Context, habitID uuid.UUID) (*entities.Habit, error) {
 	var habit entities.Habit
 

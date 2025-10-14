@@ -82,6 +82,7 @@ func (s *HabitService) UpdateHabitData(ctx context.Context, habitID uuid.UUID, u
 	}
 
 	if habit.UserID != userID {
+		s.logger.Info("user trying to update not his habit")
 		return custom_errors.ErrAccessDenied
 	}
 
@@ -101,4 +102,19 @@ func (s *HabitService) UpdateHabitData(ctx context.Context, habitID uuid.UUID, u
 	}
 
 	return nil
+}
+
+func (s *HabitService) DeleteHabit(ctx context.Context, habitID uuid.UUID, userID uuid.UUID) error {
+	habit, err := s.repo.GetHabitByID(ctx, habitID)
+	if err != nil {
+		s.logger.Errorf("error while getting habit: %w", err)
+		return err
+	}
+
+	if habit.UserID != userID {
+		s.logger.Info("user trying to update not his habit")
+		return custom_errors.ErrAccessDenied
+	}
+
+	return s.repo.DeleteHabit(ctx, habitID)
 }
