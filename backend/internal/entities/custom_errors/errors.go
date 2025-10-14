@@ -10,5 +10,5 @@ var (
 	ErrInvalidCredentials = errors.New("Invalid user credentials")
 	ErrEmptyRequest       = errors.New("Empty request")
 	ErrHabitNotFound      = errors.New("Habit not found")
-	ErrAccessDenied = errors.New("Access denied: you can only update your own habits")
+	ErrAccessDenied       = errors.New("Access denied: you can only update your own habits")
 )
