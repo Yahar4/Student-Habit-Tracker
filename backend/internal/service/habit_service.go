@@ -72,3 +72,28 @@ func (s *HabitService) GetUserSpecificHabits(ctx context.Context, userID uuid.UU
 		HabitsList: habits,
 	}, nil
 }
+
+func (s *HabitService) UpdateHabitData(ctx context.Context, habitID uuid.UUID, userID uuid.UUID, req *requests.UpdateHabitRequest) error {
+	habit, err := s.repo.GetHabitByID(ctx, habitID)
+	if err != nil {
+		s.logger.Errorf("error whil getting habit: %w", err)
+		return err
+	}
+
+	updateHabitData := *habit
+
+	if req.Title != nil {
+		updateHabitData.Title = *req.Title
+	}
+	if req.Active != nil {
+		updateHabitData.Active = *req.Active
+	}
+
+	err = s.repo.UpdateHabit(ctx, &updateHabitData)
+	if err != nil {
+		s.logger.Errorf("error updating habit: %w", err)
+		return err
+	}
+
+	return nil
+}

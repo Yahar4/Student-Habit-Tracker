@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/SHT/internal/entities/custom_errors"
 	"github.com/SHT/internal/entities/requests"
 	"github.com/SHT/internal/service"
 	"github.com/go-playground/validator"
@@ -89,4 +90,64 @@ func (h *HabitHandler) GetUserHabitsHandler(c echo.Context) error {
 	}
 
 	return c.JSON(http.StatusOK, res)
+}
+
+func (h *HabitHandler) UpdateHabitHandler(c echo.Context) error {
+	ctx, cancel := context.WithTimeout(c.Request().Context(), 5*time.Second)
+	defer cancel()
+
+	userID, ok := c.Get("user_id").(uuid.UUID)
+	if !ok {
+		return c.JSON(http.StatusUnauthorized, map[string]string{
+			"error": "User unathorized",
+		})
+	}
+
+	habitIDStr := c.Param("id")
+	habitID, err := uuid.Parse(habitIDStr)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{
+			"error": "invalid habit ID",
+		})
+	}
+
+	var req requests.UpdateHabitRequest
+	if err := c.Bind(&err); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{
+			"error": "invalid request body",
+		})
+	}
+
+	if err := h.validator.Struct(req); err != nil {
+		var validationErrors validator.ValidationErrors
+		errors.As(err, &validationErrors)
+
+		h.logger.Errorf("validation failed %s", validationErrors)
+
+		c.JSON(http.StatusBadRequest, map[string]string{
+			"error": "Invalid request body",
+		})
+
+		return validationErrors
+	}
+
+	err = h.habitService.UpdateHabitData(ctx, habitID, userID, &req)
+	if err != nil {
+		h.logger.Errorf("error updating user: %w", err)
+
+		switch {
+		case errors.Is(err, custom_errors.ErrHabitNotFound):
+			return c.JSON(http.StatusNotFound, map[string]string{
+				"error": "Habit not found",
+			})
+		default:
+			return c.JSON(http.StatusInternalServerError, map[string]string{
+				"error": "Internal server error",
+			})
+		}
+	}
+
+	return c.JSON(http.StatusOK, map[string]string{
+		"message": "Habit data was successfully updated",
+	})
 }

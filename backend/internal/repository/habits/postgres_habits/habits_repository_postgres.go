@@ -2,9 +2,13 @@ package postgres_habits
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
+	"time"
 
 	"github.com/SHT/internal/entities"
+	"github.com/SHT/internal/entities/custom_errors"
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 )
@@ -76,4 +80,55 @@ func (r *HabitRepositryPostgres) GetUserHabitsByID(ctx context.Context, userID u
 	}
 
 	return habits, nil
+}
+
+func (r *HabitRepositryPostgres) UpdateHabitData(ctx context.Context, updateHabitData *entities.Habit) error {
+	query := `
+        UPDATE habits 
+        SET title = $1, active = $2, updated_at = $3
+        WHERE id = $4 AND deleted_at IS NULL
+    `
+
+	_, err := r.db.ExecContext(ctx, query, updateHabitData.Title, updateHabitData.Active, time.Now(), updateHabitData.ID)
+	if err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		return fmt.Errorf("postgres: %w", err)
+	}
+
+	return nil
+}
+
+func (r *HabitRepositryPostgres) GetHabitByID(ctx context.Context, habitID uuid.UUID) (*entities.Habit, error) {
+	var habit entities.Habit
+
+	query := `
+		SELECT id, user_id, title, start_date, active, current_streak, longest_streak, last_completed, created_at, updated_at, deleted_at
+		FROM habits
+		WHERE id = $1 AND deleted_at IS NULL
+	`
+
+	err := r.db.QueryRowContext(ctx, query, habitID).Scan(
+		&habit.ID,
+		&habit.UserID,
+		&habit.Title,
+		&habit.StartDate,
+		&habit.Active,
+		&habit.CurrentStreak,
+		&habit.LongestStreak,
+		&habit.LastCompleted,
+		&habit.CreatedAt,
+		&habit.UpdatedAt,
+		&habit.DeletedAt,
+	)
+
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, custom_errors.ErrHabitNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("failed to scan habit: %w", err)
+	}
+
+	return &habit, err
 }
