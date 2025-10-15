@@ -82,7 +82,7 @@ func (r *HabitRepositryPostgres) GetUserHabitsByID(ctx context.Context, userID u
 	return habits, nil
 }
 
-func (r *HabitRepositryPostgres) UpdateHabitData(ctx context.Context, updateHabitData *entities.Habit) error {
+func (r *HabitRepositryPostgres) UpdateHabit(ctx context.Context, updateHabitData *entities.Habit) error {
 	query := `
         UPDATE habits 
         SET title = $1, active = $2, updated_at = $3

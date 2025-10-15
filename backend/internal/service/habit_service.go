@@ -136,9 +136,23 @@ func (s *HabitService) ToggleHabitCompletion(ctx context.Context, userID uuid.UU
 	today := time.Now().UTC().Truncate(24 * time.Hour)
 
 	existingLog, err := s.repo.GetHabitLogByDate(ctx, userID, today)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		s.logger.Errorf("error retrieving specific log")
-		return err
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			err = s.repo.CreateHabitLog(ctx, habitID, today)
+			if err != nil {
+				s.logger.Errorf("error creating habit log: %v", err)
+				return err
+			}
+		} else {
+			s.logger.Errorf("error retrieving habit log: %v", err)
+			return err
+		}
+	} else {
+		err = s.repo.DeleteHabitLog(ctx, habitID, today)
+		if err != nil {
+			s.logger.Errorf("error deleting habit log: %v", err)
+			return err
+		}
 	}
 
 	if existingLog != nil {
