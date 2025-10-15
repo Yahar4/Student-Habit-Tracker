@@ -2,6 +2,8 @@ package service
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"time"
 
 	"github.com/SHT/internal/entities"
@@ -117,4 +119,41 @@ func (s *HabitService) DeleteHabit(ctx context.Context, habitID uuid.UUID, userI
 	}
 
 	return s.repo.DeleteHabit(ctx, habitID)
+}
+
+func (s *HabitService) ToggleHabitCompletion(ctx context.Context, userID uuid.UUID, habitID uuid.UUID) error {
+	habit, err := s.repo.GetHabitByID(ctx, habitID)
+	if err != nil {
+		s.logger.Errorf("error while getting habit: %w", err)
+		return err
+	}
+
+	if habit.UserID != userID {
+		s.logger.Info("user trying to update not his habit")
+		return custom_errors.ErrAccessDenied
+	}
+
+	today := time.Now().UTC().Truncate(24 * time.Hour)
+
+	existingLog, err := s.repo.GetHabitLogByDate(ctx, userID, today)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		s.logger.Errorf("error retrieving specific log")
+		return err
+	}
+
+	if existingLog != nil {
+		err = s.repo.DeleteHabitLog(ctx, habitID, today)
+		if err != nil {
+			s.logger.Errorf("error deleting habit log: %w", err)
+			return err
+		}
+	} else {
+		err = s.repo.CreateHabitLog(ctx, habitID, today)
+		if err != nil {
+			s.logger.Errorf("error creating habit log: %w", err)
+			return err
+		}
+	}
+
+	return s.repo.UpdateHabitStreak(ctx, habitID)
 }

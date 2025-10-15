@@ -19,3 +19,4 @@ type Habit struct {
 	UpdatedAt     time.Time  `json:"updated_at" validate:"required"`
 	DeletedAt     *time.Time `json:"deleted_at,omitempty" validate:"omitempty"`
 }
+

@@ -184,10 +184,55 @@ func (h *HabitHandler) DeleteHabitHandler(c echo.Context) error {
 			return c.JSON(http.StatusBadRequest, map[string]string{
 				"error": "You cannot change that habit",
 			})
+		default:
+			return c.JSON(http.StatusInternalServerError, map[string]string{
+				"error": "Internal server error",
+			})
 		}
 	}
 
 	return c.JSON(http.StatusOK, map[string]string{
 		"message": "Habit was deleted successfully",
+	})
+}
+
+func (h *HabitHandler) ToggleHabitCompletionHandler(c echo.Context) error {
+	ctx, cancel := context.WithTimeout(c.Request().Context(), 5*time.Second)
+	defer cancel()
+
+	userID, ok := c.Get("user_id").(uuid.UUID)
+	if !ok {
+		return c.JSON(http.StatusUnauthorized, map[string]string{
+			"error": "User unathorized",
+		})
+	}
+
+	habitIDStr := c.Param("id")
+	habitID, err := uuid.Parse(habitIDStr)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{
+			"error": "invalid habit ID",
+		})
+	}
+
+	// TODO: добавить более подробный error-handling
+	err = h.habitService.ToggleHabitCompletion(ctx, userID, habitID)
+	if err != nil {
+		h.logger.Errorf("error toggling habit as compl: %w", err)
+
+		switch {
+		case errors.Is(err, custom_errors.ErrAccessDenied):
+			return c.JSON(http.StatusBadRequest, map[string]string{
+				"error": "You cannot change that habit",
+			})
+		default:
+			return c.JSON(http.StatusInternalServerError, map[string]string{
+				"error": "Internal server error",
+			})
+		}
+	}
+
+	return c.JSON(http.StatusOK, map[string]string{
+		"message": "Habit completed! Congrats!",
 	})
 }

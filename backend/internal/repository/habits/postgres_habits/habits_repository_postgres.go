@@ -134,6 +134,141 @@ func (r *HabitRepositryPostgres) DeleteHabit(ctx context.Context, habitID uuid.U
 	return nil
 }
 
+func (r *HabitRepositryPostgres) CreateHabitLog(ctx context.Context, habitID uuid.UUID, date time.Time) error {
+	query := `
+		INSERT INTO habit_logs (habit_id, log_date, completed)
+		VALUES ($1, $2, true)
+		ON CONFLICT (habit_id, log_date) 
+		DO UPDATE SET 
+			completed = EXCLUDED.completed,
+			updated_at = NOW(),
+			deleted_at = NULL
+	`
+
+	_, err := r.db.ExecContext(ctx, query, habitID, date)
+	if err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+
+		return fmt.Errorf("postgres: %w", err)
+	}
+
+	return nil
+}
+
+func (r *HabitRepositryPostgres) DeleteHabitLog(ctx context.Context, habitID uuid.UUID, date time.Time) error {
+	query := `
+		UPDATE habit_logs 
+		SET deleted_at = NOW(), updated_at = NOW()
+		WHERE habit_id = $1 
+			AND log_date = $2 
+			AND deleted_at IS NULL
+	`
+
+	res, err := r.db.ExecContext(ctx, query, habitID, date)
+	if err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+
+		return fmt.Errorf("postgres: %w", err)
+	}
+
+	rowsAffected, _ := res.RowsAffected()
+	if rowsAffected == 0 {
+		return custom_errors.ErrHabitLogNotFound
+	}
+
+	return nil
+}
+
+func (r *HabitRepositryPostgres) GetHabitLogByDate(ctx context.Context, habitID uuid.UUID, date time.Time) (*entities.HabitLog, error) {
+	var log entities.HabitLog
+
+	query := `
+		SELECT * FROM habit_logs
+		WHERE habit_id = $1
+			AND log_date = $2
+			AND deleted_at IS NULL
+	`
+
+	err := r.db.GetContext(ctx, &log, query, habitID, date)
+	if err != nil {
+		return nil, fmt.Errorf("postgres: %w", err)
+	}
+
+	return &log, nil
+}
+
+func (r *HabitRepositryPostgres) UpdateHabitStreak(ctx context.Context, habitID uuid.UUID) error {
+	from := time.Now().UTC().AddDate(0, 0, -60)
+	to := time.Now().UTC()
+
+	logs, err := r.GetHabitLogsByPeriod(ctx, habitID, from, to)
+	if err != nil {
+		return fmt.Errorf("failed to get habit logs: %w", err)
+	}
+
+	currentStreak := calculateCurrentStreak(logs)
+	longestStreak := calculateLongestStreak(logs, currentStreak)
+	lastCompleted := getLastCompletedDate(logs)
+
+	query := `
+        UPDATE habits 
+        SET 
+            current_streak = $1, 
+            longest_streak = $2, 
+            last_completed = $3, 
+            updated_at = $4
+        WHERE id = $5
+    `
+
+	result, err := r.db.ExecContext(
+		ctx,
+		query,
+		currentStreak,
+		longestStreak,
+		lastCompleted,
+		time.Now(),
+		habitID,
+	)
+
+	if err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		return fmt.Errorf("postgres: %w", err)
+	}
+
+	rowsAffected, _ := result.RowsAffected()
+	if rowsAffected == 0 {
+		return errors.New("habit not found")
+	}
+
+	return nil
+}
+
+func (r *HabitRepositryPostgres) GetHabitLogsByPeriod(ctx context.Context, habitID uuid.UUID, from, to time.Time) ([]*entities.HabitLog, error) {
+	var logs []*entities.HabitLog
+
+	query := `
+        SELECT id, habit_id, log_date, completed, created_at, updated_at
+        FROM habit_logs 
+        WHERE habit_id = $1 
+            AND log_date BETWEEN $2 AND $3
+            AND deleted_at IS NULL
+        ORDER BY log_date DESC
+    `
+
+	err := r.db.SelectContext(ctx, &logs, query, habitID, from, to)
+	if err != nil {
+		return nil, fmt.Errorf("postgres: %w", err)
+	}
+
+	return logs, nil
+}
+
 func (r *HabitRepositryPostgres) GetHabitByID(ctx context.Context, habitID uuid.UUID) (*entities.Habit, error) {
 	var habit entities.Habit
 

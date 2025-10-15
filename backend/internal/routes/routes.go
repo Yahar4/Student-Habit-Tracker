@@ -30,8 +30,12 @@ func RegisterRoutes(api *echo.Group, uh *handlers.UserHandler, habith *handlers.
 	private.GET("/profile", uh.GetUserProfileHandler)
 
 	// --- Привычки ---
+	// CRUD операции
 	private.POST("/habits", habith.CreateHabitHandler)
 	private.GET("/habits", habith.GetUserHabitsHandler)
 	private.PUT("/habits/:id", habith.UpdateHabitHandler)
 	private.DELETE("/habits/:id", habith.DeleteHabitHandler)
+
+	// Выполнение/Отмена выполнения привычки
+	private.POST("/habits/:id/toggle", habith.ToggleHabitCompletionHandler)
 }
