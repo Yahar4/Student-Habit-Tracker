@@ -215,7 +215,6 @@ func (h *HabitHandler) ToggleHabitCompletionHandler(c echo.Context) error {
 		})
 	}
 
-	// TODO: добавить более подробный error-handling
 	err = h.habitService.ToggleHabitCompletion(ctx, userID, habitID)
 	if err != nil {
 		h.logger.Errorf("error toggling habit as compl: %w", err)
