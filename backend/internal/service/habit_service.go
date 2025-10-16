@@ -141,11 +141,11 @@ func (s *HabitService) ToggleHabitCompletion(ctx context.Context, userID uuid.UU
 			err = s.repo.CreateHabitLog(ctx, habitID, today)
 			if err != nil {
 				s.logger.Errorf("error creating habit log: %v", err)
-				return err
+				return custom_errors.ErrHabitCreation
 			}
 		} else {
 			s.logger.Errorf("error retrieving habit log: %v", err)
-			return err
+			return custom_errors.ErrHabitLogNotFound
 		}
 	} else {
 		err = s.repo.DeleteHabitLog(ctx, habitID, today)

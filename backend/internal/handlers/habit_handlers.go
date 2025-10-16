@@ -225,6 +225,14 @@ func (h *HabitHandler) ToggleHabitCompletionHandler(c echo.Context) error {
 			return c.JSON(http.StatusBadRequest, map[string]string{
 				"error": "You cannot change that habit",
 			})
+		case errors.Is(err, custom_errors.ErrHabitCreation):
+			return c.JSON(http.StatusInternalServerError, map[string]string{
+				"error": "Unable to toggle habit",
+			})
+		case errors.Is(err, custom_errors.ErrHabitLogNotFound):
+			return c.JSON(http.StatusNotFound, map[string]string{
+				"error": "Such habit seems to not exist",
+			})
 		default:
 			return c.JSON(http.StatusInternalServerError, map[string]string{
 				"error": "Internal server error",

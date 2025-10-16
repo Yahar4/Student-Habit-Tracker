@@ -12,4 +12,5 @@ var (
 	ErrHabitNotFound      = errors.New("Habit not found")
 	ErrAccessDenied       = errors.New("Access denied: you can only update your own habits")
 	ErrHabitLogNotFound   = errors.New("Habit log not found")
+	ErrHabitCreation = errors.New("Unable to create habit log")
 )
