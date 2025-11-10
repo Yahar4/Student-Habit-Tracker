@@ -54,6 +54,10 @@ type GetUserHabitsResponse struct {
 	HabitsList []*entities.Habit `json:"habits_list"`
 }
 
+type GetUserHabitLogResponse struct {
+	HabitLogsList []*entities.HabitLog `json:"habits_log_list"`
+}
+
 type UpdateHabitRequest struct {
 	Title  *string `json:"title,omitempty" validate:"omitempty,min=1,max=100"`
 	Active *bool   `json:"active,omitempty"`

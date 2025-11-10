@@ -183,6 +183,23 @@ func (r *HabitRepositryPostgres) DeleteHabitLog(ctx context.Context, habitID uui
 	return nil
 }
 
+func (r *HabitRepositryPostgres) GetFullHabitLog(ctx context.Context, userID uuid.UUID) ([]*entities.HabitLog, error) {
+	var log []*entities.HabitLog
+
+	query := `SELECT * FROM habit_logs WHERE user_id = $1 AND deleted_at IS NULL ORDER BY created_at DESC `
+
+	err := r.db.GetContext(ctx, &log, query, userID)
+	if err != nil {
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+
+		return nil, fmt.Errorf("postgres: %w", err)
+	}
+
+	return &log, err
+}
+
 func (r *HabitRepositryPostgres) GetHabitLogByDate(ctx context.Context, habitID uuid.UUID, date time.Time) (*entities.HabitLog, error) {
 	var log entities.HabitLog
 

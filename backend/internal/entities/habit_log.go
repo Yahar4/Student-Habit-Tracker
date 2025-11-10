@@ -8,6 +8,7 @@ import (
 
 type HabitLog struct {
 	ID        uuid.UUID  `json:"id" db:"id"`
+	UserID    uuid.UUID  `json:"user_id" db:"user_id"`
 	HabitID   uuid.UUID  `json:"habit_id" db:"habit_id"`
 	LogDate   time.Time  `json:"log_date" db:"log_date"`
 	Completed bool       `json:"completed" db:"completed"`

@@ -196,6 +196,29 @@ func (h *HabitHandler) DeleteHabitHandler(c echo.Context) error {
 	})
 }
 
+func (h *HabitHandler) GetUserHabitDashboardHandler(c echo.Context) error {
+	ctx, cancel := context.WithTimeout(c.Request().Context(), 5*time.Second)
+	defer cancel()
+
+	userID, ok := c.Get("user_id").(uuid.UUID)
+	if !ok {
+		return c.JSON(http.StatusUnauthorized, map[string]string{
+			"error": "User unathorized",
+		})
+	}
+
+	res, err := h.habitService.GetUserDashboardData(ctx, userID)
+	if err != nil {
+		h.logger.Errorf("error getting user dasboard data: %w", err)
+
+		return c.JSON(http.StatusInternalServerError, map[string]string{
+			"error": "Internal server error",
+		})
+	}
+
+	return c.JSON(http.StatusOK, res)
+}
+
 func (h *HabitHandler) ToggleHabitCompletionHandler(c echo.Context) error {
 	ctx, cancel := context.WithTimeout(c.Request().Context(), 5*time.Second)
 	defer cancel()

@@ -99,7 +99,7 @@ func (s *HabitService) UpdateHabitData(ctx context.Context, habitID uuid.UUID, u
 
 	err = s.repo.UpdateHabit(ctx, &updateHabitData)
 	if err != nil {
-		s.logger.Errorf("error updating habit: %w", err)
+		s.logger.Errorf("error updating ORDER BY created_at DESC habit: %w", err)
 		return err
 	}
 
@@ -119,6 +119,18 @@ func (s *HabitService) DeleteHabit(ctx context.Context, habitID uuid.UUID, userI
 	}
 
 	return s.repo.DeleteHabit(ctx, habitID)
+}
+
+func (s *HabitService) GetUserDashboardData(ctx context.Context, userID uuid.UUID) (*requests.GetUserHabitLogResponse, error) {
+	logs, err := s.repo.GetFullHabitLog(ctx, userID)
+	if err != nil {
+		s.logger.Errorf("error while extracting user data: %w")
+		return nil, err
+	}
+
+	return &requests.GetUserHabitLogResponse{
+		HabitLogsList: logs,
+	}, nil
 }
 
 func (s *HabitService) ToggleHabitCompletion(ctx context.Context, userID uuid.UUID, habitID uuid.UUID) error {

@@ -2,9 +2,10 @@ package database
 
 import (
 	"fmt"
+	"os"
+
 	"github.com/jmoiron/sqlx"
 	"go.uber.org/zap"
-	"os"
 
 	"gopkg.in/yaml.v3"
 )
