@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS achievement_logs (
 
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    deleted_at TIMESTAMPTZ,
+    deleted_at TIMESTAMPTZ
 );
 -- +goose StatementEnd
 

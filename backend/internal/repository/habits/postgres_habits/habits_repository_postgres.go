@@ -134,10 +134,10 @@ func (r *HabitRepositryPostgres) DeleteHabit(ctx context.Context, habitID uuid.U
 	return nil
 }
 
-func (r *HabitRepositryPostgres) CreateHabitLog(ctx context.Context, habitID uuid.UUID, date time.Time) error {
+func (r *HabitRepositryPostgres) CreateHabitLog(ctx context.Context, habitID, userID uuid.UUID, date time.Time) error {
 	query := `
-		INSERT INTO habit_logs (habit_id, log_date, completed)
-		VALUES ($1, $2, true)
+		INSERT INTO habit_logs (habit_id, user_id, log_date, completed)
+		VALUES ($1, $2, $3, true)
 		ON CONFLICT (habit_id, log_date) 
 		DO UPDATE SET 
 			completed = EXCLUDED.completed,
@@ -145,7 +145,7 @@ func (r *HabitRepositryPostgres) CreateHabitLog(ctx context.Context, habitID uui
 			deleted_at = NULL
 	`
 
-	_, err := r.db.ExecContext(ctx, query, habitID, date)
+	_, err := r.db.ExecContext(ctx, query, habitID, userID, date)
 	if err != nil {
 		if ctx.Err() != nil {
 			return ctx.Err()
@@ -188,7 +188,7 @@ func (r *HabitRepositryPostgres) GetFullHabitLog(ctx context.Context, userID uui
 
 	query := `SELECT * FROM habit_logs WHERE user_id = $1 AND deleted_at IS NULL ORDER BY created_at DESC `
 
-	err := r.db.GetContext(ctx, &log, query, userID)
+	err := r.db.SelectContext(ctx, &log, query, userID)
 	if err != nil {
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
@@ -197,7 +197,7 @@ func (r *HabitRepositryPostgres) GetFullHabitLog(ctx context.Context, userID uui
 		return nil, fmt.Errorf("postgres: %w", err)
 	}
 
-	return &log, err
+	return log, err
 }
 
 func (r *HabitRepositryPostgres) GetHabitLogByDate(ctx context.Context, habitID uuid.UUID, date time.Time) (*entities.HabitLog, error) {

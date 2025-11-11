@@ -150,7 +150,7 @@ func (s *HabitService) ToggleHabitCompletion(ctx context.Context, userID uuid.UU
 	existingLog, err := s.repo.GetHabitLogByDate(ctx, userID, today)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			err = s.repo.CreateHabitLog(ctx, habitID, today)
+			err = s.repo.CreateHabitLog(ctx, habitID, userID, today)
 			if err != nil {
 				s.logger.Errorf("error creating habit log: %v", err)
 				return custom_errors.ErrHabitCreation
@@ -174,7 +174,7 @@ func (s *HabitService) ToggleHabitCompletion(ctx context.Context, userID uuid.UU
 			return err
 		}
 	} else {
-		err = s.repo.CreateHabitLog(ctx, habitID, today)
+		err = s.repo.CreateHabitLog(ctx, habitID, userID, today)
 		if err != nil {
 			s.logger.Errorf("error creating habit log: %w", err)
 			return err

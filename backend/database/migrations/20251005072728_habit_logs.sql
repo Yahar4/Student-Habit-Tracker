@@ -11,6 +11,8 @@ CREATE TABLE habit_logs (
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     deleted_at TIMESTAMPTZ,
+
+    UNIQUE(habit_id, log_date)
 );
 -- +goose StatementEnd
 

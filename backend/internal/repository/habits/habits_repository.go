@@ -16,7 +16,7 @@ type HabitRepository interface {
 	DeleteHabit(ctx context.Context, habitID uuid.UUID) error
 
 	// Main Logic
-	CreateHabitLog(ctx context.Context, habitID uuid.UUID, date time.Time) error
+	CreateHabitLog(ctx context.Context, habitID, userID uuid.UUID, date time.Time) error
 	DeleteHabitLog(ctx context.Context, habitID uuid.UUID, date time.Time) error
 	GetFullHabitLog(ctx context.Context, userID uuid.UUID) ([]*entities.HabitLog, error)
 	GetHabitLogByDate(ctx context.Context, habitID uuid.UUID, date time.Time) (*entities.HabitLog, error)
