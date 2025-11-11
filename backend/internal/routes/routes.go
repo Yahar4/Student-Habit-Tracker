@@ -33,7 +33,7 @@ func RegisterRoutes(api *echo.Group, uh *handlers.UserHandler, habith *handlers.
 	// CRUD операции
 	private.POST("/habits", habith.CreateHabitHandler)
 	private.GET("/habits", habith.GetUserHabitsHandler)
-	private.GET("/habits/dashboard/:id", habith.GetUserHabitDashboardHandler)
+	private.GET("/habits/dashboard", habith.GetUserHabitDashboardHandler)
 	private.PUT("/habits/:id", habith.UpdateHabitHandler)
 	private.DELETE("/habits/:id", habith.DeleteHabitHandler)
 
