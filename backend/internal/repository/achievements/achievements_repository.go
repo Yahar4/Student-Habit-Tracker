@@ -2,8 +2,11 @@ package achievements
 
 import (
 	"context"
+
+	"github.com/SHT/internal/entities"
+	"github.com/google/uuid"
 )
 
 type AchievementsRepository interface {
-	CheckAchievementStatus(ctx context.Context, achievementStreak int) error
+	GetAchievementByID(ctx context.Context, achievementID uuid.UUID) (*entities.Achievement, error)
 }
