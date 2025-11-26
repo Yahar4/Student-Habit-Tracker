@@ -1,10 +1,9 @@
 "use client"
 
 import { useState } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { CheckCircle2, Circle, Trash2 } from "lucide-react"
-import { HabitGrid } from "./habit-grid"
 import { api } from "@/lib/api"
 import {
   AlertDialog,
@@ -22,33 +21,18 @@ interface HabitCardProps {
   habit: {
     id: string
     title: string
-    description?: string
-    completions?: { date: string; completed: boolean }[]
     currentStreak?: number
     completedToday?: boolean
   }
-  onUpdate: () => void
+  onToggle: () => void
 }
 
-export function HabitCard({ habit, onUpdate }: HabitCardProps) {
+export function HabitCard({ habit, onToggle }: HabitCardProps) {
   const [loading, setLoading] = useState(false)
-
-  const handleToggle = async () => {
-    setLoading(true)
-    try {
-      await api.toggleHabitCompletion(habit.id)
-      onUpdate()
-    } catch (error) {
-      console.error("Failed to toggle habit:", error)
-    } finally {
-      setLoading(false)
-    }
-  }
 
   const handleDelete = async () => {
     try {
       await api.deleteHabit(habit.id)
-      onUpdate()
     } catch (error) {
       console.error("Failed to delete habit:", error)
     }
@@ -57,25 +41,25 @@ export function HabitCard({ habit, onUpdate }: HabitCardProps) {
   return (
     <Card className="border-border">
       <CardHeader>
-        <div className="flex items-start justify-between">
+        <div className="flex items-center justify-between">
           <div className="flex-1">
             <CardTitle className="text-foreground">{habit.title}</CardTitle>
-            {habit.description && (
-              <CardDescription className="text-muted-foreground">{habit.description}</CardDescription>
-            )}
+            <div className="mt-2 text-sm text-muted-foreground">
+              Current Streak: <span className="font-semibold text-foreground">{habit.currentStreak || 0} days</span>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <Button
               size="sm"
               variant="ghost"
-              onClick={handleToggle}
+              onClick={onToggle}
               disabled={loading}
               className="text-muted-foreground hover:text-foreground"
             >
               {habit.completedToday ? (
-                <CheckCircle2 className="h-5 w-5 text-primary" />
+                <CheckCircle2 className="h-6 w-6 text-primary" />
               ) : (
-                <Circle className="h-5 w-5" />
+                <Circle className="h-6 w-6" />
               )}
             </Button>
             <AlertDialog>
@@ -102,17 +86,7 @@ export function HabitCard({ habit, onUpdate }: HabitCardProps) {
           </div>
         </div>
       </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          <div className="flex items-center gap-4 text-sm">
-            <div>
-              <span className="text-muted-foreground">Current Streak: </span>
-              <span className="font-semibold text-foreground">{habit.currentStreak || 0} days</span>
-            </div>
-          </div>
-          <HabitGrid completions={habit.completions || []} />
-        </div>
-      </CardContent>
     </Card>
   )
 }
+

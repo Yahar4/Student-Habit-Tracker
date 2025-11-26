@@ -33,13 +33,15 @@ export function CreateHabitDialog({ onHabitCreated }: CreateHabitDialogProps) {
     setLoading(true)
 
     try {
-      await api.createHabit({ title, description })
+      console.log("[v0] Creating habit with title:", title)
+      const response = await api.createHabit({ title, description })
+      console.log("[v0] Habit created successfully:", response)
       setTitle("")
       setDescription("")
       setOpen(false)
       onHabitCreated()
     } catch (error) {
-      console.error("Failed to create habit:", error)
+      console.error("[v0] Failed to create habit:", error)
     } finally {
       setLoading(false)
     }

@@ -1,3 +1,5 @@
+import type { Habit } from "./types" // Assuming Habit type is declared in a separate file
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1"
 
 export class ApiClient {
@@ -74,7 +76,17 @@ export class ApiClient {
   }
 
   async getHabits() {
-    return this.request<any[]>("/habits")
+    try {
+      console.log("[v0] Fetching habits from API...")
+      const response = await this.request<{ habits_list: Habit[] | null }>("/habits")
+      console.log("[v0] API Response:", response)
+      const habits = response.habits_list || []
+      console.log("[v0] Returning habits:", habits)
+      return habits
+    } catch (error) {
+      console.error("[v0] Error fetching habits:", error)
+      return []
+    }
   }
 
   async updateHabit(id: string, data: { title?: string; description?: string; color?: string }) {
@@ -91,6 +103,23 @@ export class ApiClient {
   async toggleHabitCompletion(id: string) {
     return this.request(`/habits/${id}/toggle`, { method: "POST" })
   }
+
+  async getDashboard() {
+    try {
+      console.log("[v0] Fetching dashboard data...")
+      const response = await this.request<any>("/habits/dashboard")
+      console.log("[v0] Dashboard response:", response)
+      return response
+    } catch (error) {
+      console.error("[v0] Error fetching dashboard:", error)
+      return {
+        heatmap: {},
+        stats: { total_completions: 0, total_days: 0, current_streak: 0 },
+        year: new Date().getFullYear(),
+      }
+    }
+  }
 }
 
 export const api = new ApiClient()
+
