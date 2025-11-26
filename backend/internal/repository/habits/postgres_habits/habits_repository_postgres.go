@@ -184,20 +184,25 @@ func (r *HabitRepositryPostgres) DeleteHabitLog(ctx context.Context, habitID uui
 }
 
 func (r *HabitRepositryPostgres) GetFullHabitLog(ctx context.Context, userID uuid.UUID) ([]*entities.HabitLog, error) {
-	var log []*entities.HabitLog
+	var logs []*entities.HabitLog
 
-	query := `SELECT * FROM habit_logs WHERE user_id = $1 AND deleted_at IS NULL ORDER BY created_at DESC `
+	query := `
+        SELECT * FROM habit_logs 
+        WHERE user_id = $1 
+        AND deleted_at IS NULL 
+        AND log_date >= CURRENT_DATE - INTERVAL '1 year'
+        ORDER BY log_date ASC
+    `
 
-	err := r.db.SelectContext(ctx, &log, query, userID)
+	err := r.db.SelectContext(ctx, &logs, query, userID)
 	if err != nil {
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
-
-		return nil, fmt.Errorf("postgres: %w", err)
+		return nil, fmt.Errorf("postgres: failed to get habit logs for last year: %w", err)
 	}
 
-	return log, err
+	return logs, nil
 }
 
 func (r *HabitRepositryPostgres) GetHabitLogByDate(ctx context.Context, habitID uuid.UUID, date time.Time) (*entities.HabitLog, error) {

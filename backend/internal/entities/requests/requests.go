@@ -58,6 +58,18 @@ type GetUserHabitLogResponse struct {
 	HabitLogsList []*entities.HabitLog `json:"habits_log_list"`
 }
 
+type GetUserDashboardResponse struct {
+	Heatmap map[string]int `json:"heatmap"`
+	Stats   DashboardStats `json:"stats"`
+	Year    int            `json:"year"`
+}
+
+type DashboardStats struct {
+	TotalCompletions int `json:"total_completions"`
+	TotalDays        int `json:"total_days"`
+	CurrentStreak    int `json:"current_streak"`
+}
+
 type UpdateHabitRequest struct {
 	Title  *string `json:"title,omitempty" validate:"omitempty,min=1,max=100"`
 	Active *bool   `json:"active,omitempty"`

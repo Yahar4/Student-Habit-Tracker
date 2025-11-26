@@ -121,15 +121,31 @@ func (s *HabitService) DeleteHabit(ctx context.Context, habitID uuid.UUID, userI
 	return s.repo.DeleteHabit(ctx, habitID)
 }
 
-func (s *HabitService) GetUserDashboardData(ctx context.Context, userID uuid.UUID) (*requests.GetUserHabitLogResponse, error) {
+func (s *HabitService) GetUserDashboardData(ctx context.Context, userID uuid.UUID) (*requests.GetUserDashboardResponse, error) {
 	logs, err := s.repo.GetFullHabitLog(ctx, userID)
 	if err != nil {
-		s.logger.Errorf("error while extracting user data: %w")
+		s.logger.Errorf("error while extracting user data: %v", err)
 		return nil, err
 	}
 
-	return &requests.GetUserHabitLogResponse{
-		HabitLogsList: logs,
+	heatmapData := make(map[string]int)
+	uniqueDays := make(map[string]bool)
+
+	// Фильтруем только completed привычки и формируем heatmap
+	for _, log := range logs {
+		if log.Completed {
+			dateKey := log.LogDate.Format("2006-01-02")
+			heatmapData[dateKey]++
+			uniqueDays[dateKey] = true
+		}
+	}
+
+	stats := s.calculateDashboardStats(heatmapData, uniqueDays, len(logs))
+
+	return &requests.GetUserDashboardResponse{
+		Heatmap: heatmapData,
+		Stats:   stats,
+		Year:    time.Now().Year(),
 	}, nil
 }
 
@@ -182,4 +198,35 @@ func (s *HabitService) ToggleHabitCompletion(ctx context.Context, userID uuid.UU
 	}
 
 	return s.repo.UpdateHabitStreak(ctx, habitID)
+}
+
+func (s *HabitService) calculateDashboardStats(heatmapData map[string]int, uniqueDays map[string]bool, totalLogs int) requests.DashboardStats {
+	stats := requests.DashboardStats{
+		TotalCompletions: totalLogs,
+		TotalDays:        len(uniqueDays),
+		CurrentStreak:    s.calculateCurrentStreak(uniqueDays),
+	}
+
+	return stats
+}
+
+func (s *HabitService) calculateCurrentStreak(uniqueDays map[string]bool) int {
+	currentStreak := 0
+	currentDate := time.Now()
+
+	for {
+		dateKey := currentDate.Format("2006-01-02")
+		if uniqueDays[dateKey] {
+			currentStreak++
+			currentDate = currentDate.AddDate(0, 0, -1)
+		} else {
+			break
+		}
+
+		if currentStreak > 365 {
+			break
+		}
+	}
+
+	return currentStreak
 }

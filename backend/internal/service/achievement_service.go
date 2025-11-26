@@ -31,11 +31,14 @@ func (s *AchievementService) CheckAchievementRequirements(ctx context.Context, u
 	switch achievement.Type {
 	case "daily_streak":
 		return false, nil
+	default:
+		s.logger.Warnf("unknown achievement type: %s", achievement.Type)
+		return false, custom_errors.ErrInvalidAchievementType
 	}
 
 	return false, nil
 }
 
-func (s *AchievementService) checkDailyStreak(ctx context.Context, userID, achievementID uuid.UUID) (bool, error) {
-
-}
+// func (s *AchievementService) checkDailyStreak(ctx context.Context, userID, achievementID uuid.UUID) (bool, error) {
+//
+// }
