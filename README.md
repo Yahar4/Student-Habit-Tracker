@@ -25,9 +25,19 @@
 Приложение и все прилегающие его компоненты готовы для развертки в docker контейнерах
 
 ```bash
+# Frontend
+cd frontend/sht/
+# dependencies
+npm install
+npm run dev
+```
+
+```bash
 # API запуск
 # Переместиться в директорию с API 
 cd backend/
+# dependencies
+go mod tidy
 # Команда для сборки контейнеров в фоне с логированием в терминал для отслеживания процесса
 make build-app
 # goose для миграций
