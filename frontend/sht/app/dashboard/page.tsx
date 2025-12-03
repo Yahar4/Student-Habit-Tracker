@@ -17,7 +17,6 @@ export default function DashboardPage() {
   const router = useRouter()
   const [habits, setHabits] = useState<Habit[]>([])
   const [loading, setLoading] = useState(true)
-  const [user, setUser] = useState<any>(null)
   const [dashboardData, setDashboardData] = useState<any>({
     heatmap: {},
     stats: { total_completions: 0, total_days: 0, current_streak: 0 },
@@ -36,16 +35,23 @@ export default function DashboardPage() {
   const loadData = async () => {
     try {
       console.log("[v0] Loading dashboard data...")
-      const [profileData, habitsData, dashboard] = await Promise.all([
-        api.getProfile(),
+      const [habitsData, dashboard] = await Promise.all([
         api.getHabits(),
         api.getDashboard(),
       ])
 
-      console.log("[v0] Loaded:", { profile: profileData, habits: habitsData, dashboard })
+      console.log("[v0] Loaded:", { habits: habitsData, dashboard })
 
-      setUser(profileData)
-      setHabits(Array.isArray(habitsData) ? habitsData : [])
+      // Transform habits data - use completed_today
+      const transformedHabits = Array.isArray(habitsData) 
+        ? habitsData.map(habit => ({
+            ...habit,
+            completed_today: habit.last_completed && 
+              new Date(habit.last_completed).toDateString() === new Date().toDateString()
+          }))
+        : []
+      
+      setHabits(transformedHabits)
       setDashboardData(
         dashboard || {
           heatmap: {},
@@ -62,16 +68,41 @@ export default function DashboardPage() {
   }
 
   const handleToggleCompletion = async (habitId: string) => {
+    // Update UI immediately
     setHabits((prevHabits) =>
-      prevHabits.map((h) => (h.id === habitId ? { ...h, completedToday: !h.completedToday } : h)),
+      prevHabits.map((h) => 
+        h.id === habitId ? { ...h, completed_today: !h.completed_today } : h
+      ),
     )
 
     try {
       await api.toggleHabitCompletion(habitId)
+      // Refresh to update streak counts
       loadData()
     } catch (error) {
       console.error("[v0] Failed to toggle habit:", error)
-      loadData()
+      // Revert on error
+      setHabits((prevHabits) =>
+        prevHabits.map((h) => 
+          h.id === habitId ? { ...h, completed_today: !h.completed_today } : h
+        ),
+      )
+    }
+  }
+
+  const handleDeleteHabit = async (habitId: string) => {
+    try {
+      await api.deleteHabit(habitId)
+      // Remove from UI immediately
+      setHabits(prevHabits => prevHabits.filter(habit => habit.id !== habitId))
+      
+      // Refresh dashboard data
+      const dashboard = await api.getDashboard()
+      setDashboardData(dashboard)
+      
+      console.log("[v0] Habit deleted successfully")
+    } catch (error) {
+      console.error("[v0] Failed to delete habit:", error)
     }
   }
 
@@ -115,7 +146,7 @@ export default function DashboardPage() {
         <div className="max-w-6xl mx-auto">
           <div className="mb-10">
             <h1 className="text-4xl md:text-5xl font-black text-foreground mb-3">
-              Welcome back, {user?.username || "Student"}! 👋
+              Habit Dashboard
             </h1>
             <p className="text-lg text-muted-foreground">Track your progress and build unstoppable momentum</p>
           </div>
@@ -177,7 +208,12 @@ export default function DashboardPage() {
           ) : (
             <div className="space-y-3">
               {habits.map((habit) => (
-                <HabitCard key={habit.id} habit={habit} onToggle={() => handleToggleCompletion(habit.id)} />
+                <HabitCard 
+                  key={habit.id} 
+                  habit={habit} 
+                  onToggle={() => handleToggleCompletion(habit.id)}
+                  onDelete={() => handleDeleteHabit(habit.id)}
+                />
               ))}
             </div>
           )}
@@ -186,4 +222,3 @@ export default function DashboardPage() {
     </div>
   )
 }
-
